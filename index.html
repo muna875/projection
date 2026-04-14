@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perspective Projection Engine | Computer Graphics Project</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #F0F2F5;
+            --primary: #1F3C88;
+            --accent: #2ECC71;
+            --warning: #F39C12;
+            --danger: #E74C3C;
+            --info: #3498DB;
+            --text: #1C1C1C;
+            --text-light: #5A6A7A;
+            --card: #FFFFFF;
+            --border: #D1D5DB;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Header - Compact */
+        .header {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 8px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 50px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo {
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+        }
+
+        .header-title h1 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 1px;
+        }
+
+        .header-title p {
+            font-size: 11px;
+            color: var(--text-light);
+        }
+
+        .header-right {
+            font-size: 11px;
+            color: var(--text-light);
+        }
+
+        /* Main Layout */
+        .main-container {
+            display: grid;
+            grid-template-columns: 260px 1fr 320px;
+            height: calc(100vh - 50px);
+        }
+
+        /* Left Sidebar - Modules */
+        .sidebar-left {
+            background: var(--card);
+            border-right: 1px solid var(--border);
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .module {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            margin-bottom: 8px;
+            overflow: hidden;
+        }
+
+        .module-header {
+            background: var(--primary);
+            color: white;
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .module-icon {
+            font-size: 14px;
+        }
+
+        .module-body {
+            padding: 10px;
+        }
+
+        .control-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 11px;
+        }
+
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 4px;
+            margin-bottom: 8px;
+        }
+
+        .btn {
+            padding: 6px;
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 4px;
+            font-size: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            border-color: var(--primary);
+        }
+
+        .btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+            width: 100%;
+            padding: 8px;
+            margin-top: 6px;
+        }
+
+        .slider-container {
+            margin-bottom: 8px;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+            font-size: 11px;
+        }
+
+        .slider {
+            width: 100%;
+            height: 4px;
+            border-radius: 2px;
+            background: var(--border);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 9px;
+            color: var(--text-light);
+            margin-bottom: 2px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 6px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 11px;
+            text-align: center;
+        }
+
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 11px;
+        }
+
+        .toggle {
+            width: 36px;
+            height: 18px;
+            background: var(--border);
+            border-radius: 9px;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .toggle.active {
+            background: var(--accent);
+        }
+
+        .toggle-dot {
+            width: 14px;
+            height: 14px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.2s;
+        }
+
+        .toggle.active .toggle-dot {
+            transform: translateX(18px);
+        }
+
+        /* Center - Large Canvas */
+        .center-area {
+            display: flex;
+            flex-direction: column;
+            padding: 12px;
+            gap: 12px;
+        }
+
+        .viewport {
+            background: var(--card);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .viewport-header {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .viewport-title {
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge {
+            background: var(--accent);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+        }
+
+        .viewport-controls {
+            display: flex;
+            gap: 6px;
+        }
+
+        .icon-btn {
+            width: 28px;
+            height: 28px;
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .canvas-wrapper {
+            flex: 1;
+            position: relative;
+            background: #0A0A0F;
+            margin: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        #projectionCanvas {
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+        }
+
+        #projectionCanvas:active {
+            cursor: grabbing;
+        }
+
+        .canvas-overlay {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(0,0,0,0.9);
+            color: white;
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-family: 'Courier New', monospace;
+            border-left: 3px solid var(--accent);
+        }
+
+        .legend-bar {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            right: 12px;
+            display: flex;
+            gap: 20px;
+            background: rgba(0,0,0,0.9);
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 11px;
+            color: white;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+        }
+
+        /* Right Sidebar - Math & Stats */
+        .sidebar-right {
+            background: var(--card);
+            border-left: 1px solid var(--border);
+            padding: 12px;
+            overflow-y: auto;
+        }
+
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            background: var(--bg);
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-body {
+            padding: 12px;
+        }
+
+        .formula-box {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 14px;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .formula-main {
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .formula-note {
+            font-size: 10px;
+            color: var(--text-light);
+            margin-top: 6px;
+        }
+
+        .calc-table {
+            width: 100%;
+            font-size: 11px;
+            border-collapse: collapse;
+        }
+
+        .calc-table td {
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .calc-table td:first-child {
+            color: var(--text-light);
+            width: 45%;
+        }
+
+        .calc-table td:last-child {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+        }
+
+        .calc-value {
+            color: var(--primary);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .stat-box {
+            background: var(--bg);
+            padding: 14px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            color: var(--text-light);
+            margin-top: 4px;
+        }
+
+        .points-list {
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .point-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px;
+            background: var(--bg);
+            border-radius: 4px;
+            margin-bottom: 6px;
+            font-size: 11px;
+        }
+
+        .point-color {
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            margin-right: 8px;
+        }
+
+        .point-delete {
+            color: var(--danger);
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card);
+            border-top: 1px solid var(--border);
+            padding: 6px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            height: 32px;
+        }
+
+        .status-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            color: var(--text-light);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .status-right {
+            display: flex;
+            gap: 24px;
+            color: var(--text-light);
+        }
+
+        .status-right strong {
+            color: var(--text);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-left">
+            <div class="logo">📐</div>
+            <div class="header-title">
+                <h1>Perspective Projection Engine</h1>
+                <p>Computer Graphics Project | University of Education Multan</p>
+            </div>
+        </div>
+        <div class="header-right">
+            Waheed Ali, Muneeb Zia, Muhammad Shahzad, Muhammad Waqas Hussain | BSCS Morning
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Left Sidebar -->
+        <div class="sidebar-left">
+            <!-- Projection Control -->
+            <div class="module">
+                <div class="module-header" onclick="toggleModule(this)">
+                    <span class="module-icon">📐</span>
+                    <span>Projection Control</span>
+                </div>
+                <div class="module-body">
+                    <div class="btn-group">
+                        <button class="btn active" onclick="setPerspective(1)">1-Point</button>
+                        <button class="btn" onclick="setPerspective(2)">2-Point</button>
+                        <button class="btn" onclick="setPerspective(3)">3-Point</button>
+                    </div>
+                    <div class="slider-container">
+                        <div class="slider-header">
+                            <span>Angle</span>
+                            <span id="angleValue">45°</span>
+                        </div>
+                        <input type="range" class="slider" min="0" max="90" value="45" oninput="updateAngle(this.value)">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transformations -->
+            <div class="module">
+                <div class="module-header" onclick="toggleModule(this)">
+                    <span class="module-icon">🔁</span>
+                    <span>Transformations</span>
+                </div>
+                <div class="module-body">
+                    <div class="slider-container">
+                        <div class="slider-header">
+                            <span>Rotate X</span>
+                            <span id="rotXDisplay">0°</span>
+                        </div>
+                        <input type="range" class="slider" id="rotXSlider" min="-180" max="180" value="0" oninput="manualRotateX(this.value)">
+                    </div>
+                    <div class="slider-container">
+                        <div class="slider-header">
+                            <span>Rotate Y</span>
+                            <span id="rotYDisplay">0°</span>
+                        </div>
+                        <input type="range" class="slider" id="rotYSlider" min="-180" max="180" value="0" oninput="manualRotateY(this.value)">
+                    </div>
+                    <div class="slider-container">
+                        <div class="slider-header">
+                            <span>Scale</span>
+                            <span id="scaleValue">1.0x</span>
+                        </div>
+                        <input type="range" class="slider" min="50" max="300" value="150" oninput="updateScale(this.value)">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Camera System -->
+            <div class="module">
+                <div class="module-header" onclick="toggleModule(this)">
+                    <span class="module-icon">🎥</span>
+                    <span>Camera System</span>
+                </div>
+                <div class="module-body">
+                    <div class="slider-container">
+                        <div class="slider-header">
+                            <span>COP Distance (d)</span>
+                            <span id="copValue">400px</span>
+                        </div>
+                        <input type="range" class="slider" id="dSlider" min="200" max="800" value="400" oninput="updateD(this.value)">
+                    </div>
+                    <div class="slider-container">
+                        <div class="slider-header">
+                            <span>FOV</span>
+                            <span>60°</span>
+                        </div>
+                        <input type="range" class="slider" min="30" max="120" value="60">
+                    </div>
+                    <div class="slider-container">
+                        <div class="slider-header">
+                            <span>Z-Depth</span>
+                            <span id="zValueDisplay">0</span>
+                        </div>
+                        <input type="range" class="slider" id="zSlider" min="-400" max="400" value="0" oninput="updateZ(this.value)">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3D Objects -->
+            <div class="module">
+                <div class="module-header" onclick="toggleModule(this)">
+                    <span class="module-icon">🧊</span>
+                    <span>3D Objects</span>
+                </div>
+                <div class="module-body">
+                    <div class="btn-group">
+                        <button class="btn active" onclick="setObject('cube')">Cube</button>
+                        <button class="btn" onclick="setObject('pyramid')">Pyramid</button>
+                        <button class="btn" onclick="setObject('sphere')">Sphere</button>
+                    </div>
+                    <div class="toggle-row">
+                        <span>Wireframe</span>
+                        <div class="toggle active" onclick="toggleOption(this, 'showWireframe')"><div class="toggle-dot"></div></div>
+                    </div>
+                    <div class="toggle-row">
+                        <span>Projection Lines</span>
+                        <div class="toggle active" onclick="toggleOption(this, 'showLines')"><div class="toggle-dot"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Playback -->
+            <div class="module">
+                <div class="module-header" onclick="toggleModule(this)">
+                    <span class="module-icon">🎚️</span>
+                    <span>Playback</span>
+                </div>
+                <div class="module-body">
+                    <div style="display: flex; gap: 6px; margin-bottom: 8px;">
+                        <button class="btn btn-accent" style="flex: 1;" onclick="toggleAutoRotate()" id="playBtn">▶ Play</button>
+                        <button class="btn" style="background: var(--warning); color: white; flex: 1;" onclick="resetView()">↺ Reset</button>
+                    </div>
+                    <div class="slider-container">
+                        <div class="slider-header">
+                            <span>Speed</span>
+                            <span id="speedValue">1.0x</span>
+                        </div>
+                        <input type="range" class="slider" min="1" max="10" value="3" oninput="updateSpeed(this.value)">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Center - Large Canvas -->
+        <div class="center-area">
+            <div class="viewport">
+                <div class="viewport-header">
+                    <div class="viewport-title">
+                        🖥️ Render View
+                        <span class="badge">LIVE</span>
+                    </div>
+                    <div class="viewport-controls">
+                        <div class="icon-btn" onclick="toggleGrid()" title="Grid">⊞</div>
+                        <div class="icon-btn" onclick="toggleAxes()" title="Axes">📊</div>
+                        <div class="icon-btn" onclick="captureView()" title="Screenshot">📷</div>
+                        <div class="icon-btn" onclick="fullscreen()" title="Fullscreen">⛶</div>
+                    </div>
+                </div>
+                <div class="canvas-wrapper">
+                    <canvas id="projectionCanvas"></canvas>
+                    <div class="canvas-overlay">
+                        <div style="font-weight: 600;">DRAG TO ROTATE</div>
+                        <div style="margin-top: 4px; opacity: 0.8;">
+                            X: <span id="rotX">0</span>° | Y: <span id="rotY">0</span>°
+                        </div>
+                    </div>
+                    <div class="legend-bar">
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background: #E74C3C;"></div>
+                            <span>Cube (Red)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background: #3498DB;"></div>
+                            <span>Projection Lines (Blue)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background: #2ECC71;"></div>
+                            <span>Custom Points (Green)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background: #F39C12;"></div>
+                            <span>COP/View Plane (Orange)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Sidebar -->
+        <div class="sidebar-right">
+            <!-- Custom Points -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span>📍</span>
+                    <span>Add Custom Points</span>
+                </div>
+                <div class="panel-body">
+                    <div class="input-grid">
+                        <div class="input-group">
+                            <label>X</label>
+                            <input type="number" id="inputX" value="0" step="10">
+                        </div>
+                        <div class="input-group">
+                            <label>Y</label>
+                            <input type="number" id="inputY" value="0" step="10">
+                        </div>
+                        <div class="input-group">
+                            <label>Z</label>
+                            <input type="number" id="inputZ" value="100" step="10">
+                        </div>
+                    </div>
+                    <button class="btn btn-accent" onclick="addCustomPoint()">+ Add Point</button>
+                    <div class="points-list" id="pointsList" style="margin-top: 10px;">
+                        <div style="text-align: center; color: var(--text-light); font-size: 11px; padding: 10px;">No points added</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Math Engine -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span>🧾</span>
+                    <span>Math Engine</span>
+                </div>
+                <div class="panel-body">
+                    <div class="formula-box">
+                        <div class="formula-main">x' = (x × d) / z</div>
+                        <div class="formula-note">y' = (y × d) / z | d = distance, z = depth</div>
+                    </div>
+                    <table class="calc-table">
+                        <tr>
+                            <td>Selected</td>
+                            <td id="selectedPoint">Hover vertex</td>
+                        </tr>
+                        <tr>
+                            <td>3D (x,y,z)</td>
+                            <td id="origCoords" class="calc-value">-</td>
+                        </tr>
+                        <tr>
+                            <td>Distance d</td>
+                            <td id="distD" class="calc-value">400 px</td>
+                        </tr>
+                        <tr>
+                            <td>2D (x',y')</td>
+                            <td id="projCoords" class="calc-value" style="color: var(--primary);">-</td>
+                        </tr>
+                        <tr>
+                            <td>Calculation</td>
+                            <td id="calculation" style="font-size: 10px; color: var(--text-light);">-</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Statistics -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span>📊</span>
+                    <span>System Statistics</span>
+                </div>
+                <div class="panel-body">
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <div class="stat-value" style="color: var(--primary);" id="fps">60</div>
+                            <div class="stat-label">FPS</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" style="color: var(--accent);" id="vertexCount">8</div>
+                            <div class="stat-label">Vertices</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" style="color: var(--warning);" id="pointCount">0</div>
+                            <div class="stat-label">Points</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value" style="color: var(--info);" id="modeDisplay">1P</div>
+                            <div class="stat-label">Mode</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+        <div class="status-left">
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <div class="status-dot"></div>
+                <span>System Ready</span>
+            </div>
+            <span>Drag to rotate • Scroll to zoom • Right-click menu</span>
+        </div>
+        <div class="status-right">
+            <span>Renderer: <strong>Canvas 2D</strong></span>
+            <span>Projection: <strong id="statusMode">One-Point Perspective</strong></span>
+            <span>Objects: <strong>1 Active</strong></span>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('projectionCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width - 24;
+            canvas.height = rect.height - 24;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        let rotationX = 0, rotationY = 0, isDragging = false;
+        let lastMouseX = 0, lastMouseY = 0;
+        let perspectiveType = 1, d = 400, cubeSize = 150, cubeZ = 0;
+        let autoRotate = false, showLines = true, showWireframe = true;
+        let showGrid = true, showAxes = true, rotationSpeed = 0.3;
+        let hoveredVertex = null, animationId, lastTime = 0, frameCount = 0, fps = 60;
+        let customPoints = [], currentObject = 'cube';
+
+        const baseVertices = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
+        const edges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+
+        canvas.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            lastMouseX = e.clientX;
+            lastMouseY = e.clientY;
+            canvas.style.cursor = 'grabbing';
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left, y = e.clientY - rect.top;
+            checkHover(x, y);
+            
+            if (isDragging) {
+                rotationY += (e.clientX - lastMouseX) * 0.5;
+                rotationX += (e.clientY - lastMouseY) * 0.5;
+                lastMouseX = e.clientX;
+                lastMouseY = e.clientY;
+                
+                document.getElementById('rotXSlider').value = Math.max(-180, Math.min(180, rotationX));
+                document.getElementById('rotYSlider').value = Math.max(-180, Math.min(180, rotationY));
+                document.getElementById('rotXDisplay').textContent = Math.round(rotationX) + '°';
+                document.getElementById('rotYDisplay').textContent = Math.round(rotationY) + '°';
+                document.getElementById('rotX').textContent = Math.round(rotationX % 360);
+                document.getElementById('rotY').textContent = Math.round(rotationY % 360);
+            }
+        });
+
+        canvas.addEventListener('mouseup', () => { isDragging = false; canvas.style.cursor = 'grab'; });
+        canvas.addEventListener('mouseleave', () => { isDragging = false; hoveredVertex = null; updateLiveCalc(); });
+
+        function rotateX(p, a) { const r = a * Math.PI / 180, c = Math.cos(r), s = Math.sin(r); return [p[0], p[1]*c - p[2]*s, p[1]*s + p[2]*c]; }
+        function rotateY(p, a) { const r = a * Math.PI / 180, c = Math.cos(r), s = Math.sin(r); return [p[0]*c + p[2]*s, p[1], -p[0]*s + p[2]*c]; }
+        function project(p) { const z = p[2] + cubeZ + 400; if (z <= 0) return null; const s = d / z; return [p[0]*s*cubeSize/2 + canvas.width/2, p[1]*s*cubeSize/2 + canvas.height/2, z]; }
+
+        function checkHover(mx, my) {
+            hoveredVertex = null;
+            const tv = baseVertices.map(v => rotateY(rotateX(v, rotationX), rotationY));
+            
+            for (let i = 0; i < tv.length; i++) {
+                const pj = project(tv[i]);
+                if (pj && Math.hypot(pj[0]-mx, pj[1]-my) < 15) {
+                    hoveredVertex = {index: i, original: baseVertices[i], transformed: tv[i], projected: pj, type: 'cube'};
+                    updateLiveCalc(); return;
+                }
+            }
+            
+            for (let i = 0; i < customPoints.length; i++) {
+                const pt = customPoints[i];
+                let p = rotateY(rotateX([pt.x/100, pt.y/100, pt.z/100], rotationX), rotationY);
+                const pj = project(p);
+                if (pj && Math.hypot(pj[0]-mx, pj[1]-my) < 15) {
+                    hoveredVertex = {index: i, original: [pt.x/100, pt.y/100, pt.z/100], transformed: p, projected: pj, type: 'custom', label: pt.label};
+                    updateLiveCalc(); return;
+                }
+            }
+            updateLiveCalc();
+        }
+
+        function updateLiveCalc() {
+            if (!hoveredVertex) {
+                document.getElementById('selectedPoint').textContent = 'Hover vertex';
+                document.getElementById('origCoords').textContent = '-';
+                document.getElementById('projCoords').textContent = '-';
+                document.getElementById('calculation').textContent = '-';
+                return;
+            }
+            
+            const v = hoveredVertex;
+            let x, y, z;
+            
+            if (v.type === 'cube') {
+                x = v.transformed[0] * cubeSize/2; y = v.transformed[1] * cubeSize/2; z = v.transformed[2] * cubeSize/2 + cubeZ + 400;
+            } else {
+                x = v.transformed[0] * 100; y = v.transformed[1] * 100; z = v.transformed[2] * 100 + cubeZ + 400;
+            }
+            
+            const xp = (x * d / z).toFixed(2), yp = (y * d / z).toFixed(2);
+            
+            document.getElementById('selectedPoint').textContent = v.type === 'cube' ? `Vertex ${v.index + 1}` : v.label;
+            document.getElementById('origCoords').textContent = `(${x.toFixed(1)}, ${y.toFixed(1)}, ${z.toFixed(1)})`;
+            document.getElementById('projCoords').textContent = `(${xp}, ${yp})`;
+            document.getElementById('calculation').innerHTML = 
+                `x'=(${x.toFixed(1)}×${d})/${z.toFixed(1)}=${xp}<br>y'=(${y.toFixed(1)}×${d})/${z.toFixed(1)}=${yp}`;
+        }
+
+        function draw() {
+            ctx.fillStyle = '#0A0A0F'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            const cx = canvas.width / 2, cy = canvas.height / 2;
+            
+            if (showGrid) {
+                ctx.strokeStyle = 'rgba(255,255,255,0.03)'; ctx.lineWidth = 1;
+                for (let x = 0; x < canvas.width; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
+                for (let y = 0; y < canvas.height; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
+            }
+            
+            if (showAxes) {
+                ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, canvas.height); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(canvas.width, cy); ctx.stroke();
+            }
+            
+            const tv = baseVertices.map(v => rotateY(rotateX(v, rotationX), rotationY));
+            const pv = tv.map(v => project(v));
+            
+            // Vanishing points
+            if (perspectiveType >= 1) {
+                ctx.fillStyle = '#F39C12'; ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = '#F39C12'; ctx.font = 'bold 10px Inter'; ctx.fillText('VP1', cx+8, cy+3);
+            }
+            if (perspectiveType >= 2) {
+                ctx.fillStyle = '#F39C12'; ctx.beginPath(); ctx.arc(cx-200, cy, 4, 0, Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.arc(cx+200, cy, 4, 0, Math.PI*2); ctx.fill();
+                ctx.fillText('VP2', cx-220, cy+3); ctx.fillText('VP3', cx+210, cy+3);
+            }
+            if (perspectiveType >= 3) {
+                ctx.fillStyle = '#F39C12'; ctx.beginPath(); ctx.arc(cx, cy-200, 4, 0, Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.arc(cx, cy+200, 4, 0, Math.PI*2); ctx.fill();
+                ctx.fillText('VP4', cx+8, cy-205); ctx.fillText('VP5', cx+8, cy+215);
+            }
+            
+            // BLUE - Projection lines
+            if (showLines) {
+                ctx.strokeStyle = '#3498DB'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
+                pv.forEach(p => { if (p) { ctx.beginPath(); ctx.moveTo(cx, cy-120); ctx.lineTo(p[0], p[1]); ctx.stroke(); } });
+                customPoints.forEach((pt, i) => {
+                    let p = rotateY(rotateX([pt.x/100, pt.y/100, pt.z/100], rotationX), rotationY);
+                    const pj = project(p);
+                    if (pj) { ctx.beginPath(); ctx.moveTo(cx, cy-120); ctx.lineTo(pj[0], pj[1]); ctx.stroke(); }
+                });
+                ctx.setLineDash([]);
+            }
+            
+            // GREEN - Custom points
+            customPoints.forEach((pt, i) => {
+                let p = rotateY(rotateX([pt.x/100, pt.y/100, pt.z/100], rotationX), rotationY);
+                const pj = project(p);
+                if (pj) {
+                    const h = hoveredVertex && hoveredVertex.type === 'custom' && hoveredVertex.index === i;
+                    ctx.fillStyle = h ? '#FFFFFF' : '#2ECC71'; ctx.beginPath(); ctx.arc(pj[0], pj[1], h ? 7 : 5, 0, Math.PI*2); ctx.fill();
+                    ctx.fillStyle = '#2ECC71'; ctx.font = 'bold 10px Inter'; ctx.fillText(`P${i+1}`, pj[0]+8, pj[1]-6);
+                }
+            });
+            
+            // RED - Cube
+            if (showWireframe) {
+                ctx.strokeStyle = '#E74C3C'; ctx.lineWidth = 2.5;
+                edges.forEach(e => { const p1 = pv[e[0]], p2 = pv[e[1]]; if (p1 && p2) { ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.stroke(); } });
+                pv.forEach((p, i) => { if (p) { const h = hoveredVertex && hoveredVertex.type === 'cube' && hoveredVertex.index === i; ctx.fillStyle = h ? '#FFFFFF' : '#E74C3C'; ctx.beginPath(); ctx.arc(p[0], p[1], h ? 7 : 5, 0, Math.PI*2); ctx.fill(); ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 10px Inter'; ctx.fillText(i+1, p[0]+8, p[1]-6); } });
+            }
+            
+            // ORANGE - View plane & COP
+            ctx.strokeStyle = '#F39C12'; ctx.lineWidth = 2; ctx.strokeRect(cx-80, cy-60, 160, 120); ctx.fillStyle = 'rgba(243, 156, 18, 0.05)'; ctx.fillRect(cx-80, cy-60, 160, 120);
+            ctx.fillStyle = '#F39C12'; ctx.font = 'bold 11px Inter'; ctx.fillText('VIEW PLANE', cx-35, cy-65);
+            ctx.fillStyle = '#F39C12'; ctx.beginPath(); ctx.arc(cx, cy-120, 5, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = '#F39C12'; ctx.font = 'bold 11px Inter'; ctx.fillText('COP', cx-12, cy-135);
+            ctx.strokeStyle = 'rgba(243, 156, 18, 0.4)'; ctx.lineWidth = 2; ctx.setLineDash([5, 3]); ctx.beginPath(); ctx.moveTo(cx, cy-120); ctx.lineTo(cx, cy); ctx.stroke(); ctx.setLineDash([]);
+            ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.font = '10px Inter'; ctx.fillText(`d=${d}`, cx+8, cy-75);
+            
+            if (autoRotate && !isDragging) {
+                rotationY += rotationSpeed;
+                document.getElementById('rotYSlider').value = Math.max(-180, Math.min(180, rotationY % 360));
+                document.getElementById('rotYDisplay').textContent = Math.round(rotationY % 360) + '°';
+                document.getElementById('rotY').textContent = Math.round(rotationY % 360);
+            }
+            
+            frameCount++; const ct = performance.now(); if (ct - lastTime >= 1000) { fps = frameCount; frameCount = 0; lastTime = ct; document.getElementById('fps').textContent = fps; }
+            animationId = requestAnimationFrame(draw);
+        }
+
+        // Controls
+        function setPerspective(t) {
+            perspectiveType = t;
+            document.querySelectorAll('.sidebar-left .btn').forEach((b, i) => { if (i < 3) b.classList.toggle('active', i === t-1); });
+            const statusModes = ['One-Point Perspective', 'Two-Point Perspective', 'Three-Point Perspective'];
+            document.getElementById('modeDisplay').textContent = t + 'P';
+            document.getElementById('statusMode').textContent = statusModes[t-1];
+        }
+
+        function updateD(v) { d = parseInt(v); document.getElementById('copValue').textContent = v + 'px'; document.getElementById('distD').textContent = v + ' px'; updateLiveCalc(); }
+        function updateZ(v) { cubeZ = parseInt(v); document.getElementById('zValueDisplay').textContent = v; }
+        function updateScale(v) { cubeSize = parseInt(v); document.getElementById('scaleValue').textContent = (v/150).toFixed(1) + 'x'; }
+        function updateAngle(v) { document.getElementById('angleValue').textContent = v + '°'; }
+        function updateSpeed(v) { rotationSpeed = v / 10; document.getElementById('speedValue').textContent = (v/10).toFixed(1) + 'x'; }
+        function manualRotateX(v) { rotationX = parseInt(v); document.getElementById('rotXDisplay').textContent = v + '°'; document.getElementById('rotX').textContent = v; }
+        function manualRotateY(v) { rotationY = parseInt(v); document.getElementById('rotYDisplay').textContent = v + '°'; document.getElementById('rotY').textContent = v; }
+
+        function toggleAutoRotate() {
+            autoRotate = !autoRotate;
+            document.getElementById('playBtn').textContent = autoRotate ? '⏸ Pause' : '▶ Play';
+        }
+
+        function resetView() {
+            rotationX = 0; rotationY = 0; cubeZ = 0; d = 400; cubeSize = 150;
+            document.getElementById('rotXSlider').value = 0; document.getElementById('rotYSlider').value = 0;
+            document.getElementById('zSlider').value = 0; document.getElementById('dSlider').value = 400;
+            document.getElementById('rotXDisplay').textContent = '0°'; document.getElementById('rotYDisplay').textContent = '0°';
+            document.getElementById('zValueDisplay').textContent = '0'; document.getElementById('copValue').textContent = '400px';
+            document.getElementById('rotX').textContent = '0'; document.getElementById('rotY').textContent = '0';
+            autoRotate = false; document.getElementById('playBtn').textContent = '▶ Play';
+        }
+
+        function toggleOption(el, opt) {
+            el.classList.toggle('active');
+            const isActive = el.classList.contains('active');
+            if (opt === 'showWireframe') showWireframe = isActive;
+            else if (opt === 'showLines') showLines = isActive;
+        }
+
+        function toggleGrid() { showGrid = !showGrid; }
+        function toggleAxes() { showAxes = !showAxes; }
+        function captureView() { const link = document.createElement('a'); link.download = 'projection.png'; link.href = canvas.toDataURL(); link.click(); }
+        function fullscreen() { canvas.parentElement.requestFullscreen(); }
+        function setObject(obj) { currentObject = obj; document.querySelectorAll('.sidebar-left .btn').forEach((b, i) => { if (i >= 3 && i < 6) b.classList.toggle('active', (obj === 'cube' && i === 3) || (obj === 'pyramid' && i === 4) || (obj === 'sphere' && i === 5)); }); }
+
+        function addCustomPoint() {
+            const x = parseFloat(document.getElementById('inputX').value) || 0;
+            const y = parseFloat(document.getElementById('inputY').value) || 0;
+            const z = parseFloat(document.getElementById('inputZ').value) || 0;
+            const colors = ['#2ECC71', '#E74C3C', '#3498DB', '#9B59B6', '#F39C12', '#1ABC9C'];
+            const color = colors[customPoints.length % colors.length];
+            customPoints.push({x, y, z, label: `P${customPoints.length+1} (${x},${y},${z})`, color});
+            updatePointsList(); document.getElementById('pointCount').textContent = customPoints.length;
+        }
+
+        function removeCustomPoint(i) { customPoints.splice(i, 1); updatePointsList(); document.getElementById('pointCount').textContent = customPoints.length; }
+
+        function updatePointsList() {
+            const list = document.getElementById('pointsList');
+            list.innerHTML = customPoints.length === 0 ? '<div style="text-align: center; color: var(--text-light); font-size: 11px; padding: 10px;">No points added</div>' :
+                customPoints.map((p, i) => `<div class="point-item"><div style="display: flex; align-items: center;"><div class="point-color" style="background: ${p.color};"></div><span>${p.label}</span></div><span class="point-delete" onclick="removeCustomPoint(${i})">×</span></div>`).join('');
+        }
+
+        function toggleModule(header) {
+            const body = header.nextElementSibling;
+            body.style.display = body.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // Init
+        updatePointsList();
+        draw();
+        updateLiveCalc();
+    </script>
+</body>
+</html>
